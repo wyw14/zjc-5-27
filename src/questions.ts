@@ -1,8 +1,10 @@
 interface Question {
   id: number;
   expression: string;
+  displayExpression: string;
   correctAnswer: number;
   options: number[];
+  isDark: boolean;
 }
 
 function randInt(min: number, max: number): number {
@@ -34,6 +36,20 @@ function generateQuestion(id: number): Question {
 
   const expression = `${a} ${op} ${b}`;
 
+  const isDark = Math.random() < 0.3;
+  let displayExpression = expression;
+
+  if (isDark) {
+    const hideTarget = randInt(0, 2);
+    if (hideTarget === 0) {
+      displayExpression = `? ${op} ${b}`;
+    } else if (hideTarget === 1) {
+      displayExpression = `${a} ${op} ?`;
+    } else {
+      displayExpression = expression;
+    }
+  }
+
   const optionSet = new Set<number>([answer]);
   while (optionSet.size < 3) {
     const offset = randInt(1, 5) * (Math.random() < 0.5 ? 1 : -1);
@@ -43,7 +59,14 @@ function generateQuestion(id: number): Question {
     }
   }
 
-  return { id, expression, correctAnswer: answer, options: shuffle([...optionSet]) };
+  return {
+    id,
+    expression,
+    displayExpression,
+    correctAnswer: answer,
+    options: shuffle([...optionSet]),
+    isDark,
+  };
 }
 
 export function generateQuestions(count: number = 50): Question[] {

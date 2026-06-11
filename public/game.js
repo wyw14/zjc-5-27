@@ -10,6 +10,8 @@ const progressText = document.getElementById('progress-text');
 const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayMsg = document.getElementById('overlay-msg');
+const wrongListWrap = document.getElementById('wrong-list-wrap');
+const wrongList = document.getElementById('wrong-list');
 const startBtn = document.getElementById('start-btn');
 const MAX_HP = 5;
 let hp = MAX_HP;
@@ -17,6 +19,8 @@ let score = 0;
 let currentIndex = 0;
 let questions = [];
 let isLocked = false;
+let currentAnswered = false;
+let wrongQuestions = [];
 let particles = [];
 let warrior;
 let monster;
@@ -178,15 +182,17 @@ function drawMonster() {
     ctx.fillRect(4, 14, 10, 12);
     if (!dying && monster.alive && currentIndex < questions.length) {
         const q = questions[currentIndex];
-        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+        const showFull = currentAnswered || !q.isDark;
+        const expr = showFull ? q.expression : q.displayExpression;
+        ctx.fillStyle = q.isDark && !showFull ? 'rgba(80, 0, 120, 0.85)' : 'rgba(0,0,0,0.7)';
         ctx.font = 'bold 14px "Segoe UI", "PingFang SC", sans-serif';
-        const tw = ctx.measureText(q.expression).width;
+        const tw = ctx.measureText(expr).width;
         const bgW = Math.max(tw + 24, 60);
         ctx.fillRect(-bgW / 2, -62, bgW, 22);
-        ctx.fillStyle = '#f5c542';
+        ctx.fillStyle = q.isDark && !showFull ? '#bb77ff' : '#f5c542';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(q.expression, 0, -51);
+        ctx.fillText(expr, 0, -51);
     }
     ctx.restore();
 }
@@ -277,7 +283,9 @@ function showQuestion() {
         return;
     }
     const q = questions[currentIndex];
-    questionText.textContent = q.expression + ' = ?';
+    const expr = q.isDark ? q.displayExpression : q.expression;
+    questionText.textContent = expr + ' = ?';
+    questionText.className = q.isDark ? 'dark-question' : '';
     optionBtns.forEach((btn, i) => {
         btn.textContent = String(q.options[i]);
         btn.className = 'option-btn';
@@ -290,6 +298,7 @@ function showQuestion() {
     monster.deathTimer = 0;
     monster.hitFlash = 0;
     isLocked = false;
+    currentAnswered = false;
 }
 async function fetchQuestions() {
     const res = await fetch('/api/questions');
@@ -303,6 +312,7 @@ async function startGame() {
     currentIndex = 0;
     particles = [];
     damageFlash = 0;
+    wrongQuestions = [];
     initPositions();
     updateHUD();
     try {
@@ -315,6 +325,7 @@ async function startGame() {
         startBtn.textContent = '重试';
         return;
     }
+    updateHUD();
     showQuestion();
 }
 function endGame() {
@@ -327,12 +338,43 @@ function endGame() {
         overlayTitle.textContent = '🎉 通关！';
         overlayMsg.textContent = `全部 ${questions.length} 题完成！得分：${score}`;
     }
+    if (wrongQuestions.length > 0) {
+        wrongListWrap.classList.remove('hidden');
+        wrongList.innerHTML = '';
+        wrongQuestions.forEach((wq, idx) => {
+            const item = document.createElement('div');
+            item.className = 'wrong-item';
+            const { question, userAnswer } = wq;
+            const displayExpr = question.isDark ? question.displayExpression : '';
+            let html = `<div class="wrong-num">第 ${question.id} 题</div>`;
+            html += `<div class="wrong-expr">`;
+            if (question.isDark) {
+                html += `<span class="dark-tag">暗黑</span> `;
+                html += `<span class="wrong-display">题目显示: ${displayExpr}</span> `;
+                html += `<span class="wrong-real">完整题目: ${question.expression}</span>`;
+            }
+            else {
+                html += `${question.expression}`;
+            }
+            html += `</div>`;
+            html += `<div class="wrong-answer">`;
+            html += `<span class="user-ans">你的答案: ${userAnswer}</span> `;
+            html += `<span class="correct-ans">正确答案: ${question.correctAnswer}</span>`;
+            html += `</div>`;
+            item.innerHTML = html;
+            wrongList.appendChild(item);
+        });
+    }
+    else {
+        wrongListWrap.classList.add('hidden');
+    }
     startBtn.textContent = '再来一局';
 }
 function handleAnswer(idx) {
     if (isLocked || currentIndex >= questions.length)
         return;
     isLocked = true;
+    currentAnswered = true;
     const q = questions[currentIndex];
     const selected = q.options[idx];
     const correct = selected === q.correctAnswer;
@@ -347,6 +389,8 @@ function handleAnswer(idx) {
     });
     if (correct) {
         score += 10;
+        questionText.textContent = q.expression + ' = ?';
+        questionText.className = '';
         warrior.swinging = true;
         warrior.swingTimer = 0;
         monster.hitFlash = 8;
@@ -362,6 +406,7 @@ function handleAnswer(idx) {
         hp--;
         damageFlash = 15;
         spawnParticles(warrior.x, warrior.y - 20, 15, '#e74c3c');
+        wrongQuestions.push({ question: q, userAnswer: selected });
         if (hp <= 0) {
             setTimeout(() => {
                 isLocked = true;

@@ -72,6 +72,12 @@ html, body {
   letter-spacing: 2px;
   color: #f5c542;
   text-shadow: 0 0 10px rgba(245, 197, 66, 0.5);
+  transition: all 0.3s ease;
+}
+
+#question-text.dark-question {
+  color: #bb77ff;
+  text-shadow: 0 0 12px rgba(187, 119, 255, 0.6), 0 0 24px rgba(128, 0, 180, 0.3);
 }
 
 #options-area {
@@ -170,3 +176,97 @@ html, body {
 
 #start-btn:hover { transform: scale(1.05); }
 #start-btn:active { transform: scale(0.98); }
+
+.hidden { display: none; }
+
+#wrong-list-wrap {
+  margin: 20px 0 24px;
+  text-align: left;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+#wrong-list-wrap::-webkit-scrollbar {
+  width: 6px;
+}
+#wrong-list-wrap::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+#wrong-list-wrap::-webkit-scrollbar-thumb {
+  background: rgba(187, 119, 255, 0.4);
+  border-radius: 3px;
+}
+
+#wrong-list-title {
+  font-size: 18px;
+  color: #f5c542;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(245, 197, 66, 0.3);
+}
+
+.wrong-item {
+  background: rgba(231, 76, 60, 0.08);
+  border: 1px solid rgba(231, 76, 60, 0.25);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.wrong-num {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 6px;
+}
+
+.wrong-expr {
+  font-size: 17px;
+  font-weight: 600;
+  color: #eee;
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.dark-tag {
+  display: inline-block;
+  background: linear-gradient(135deg, #6a1b9a, #4a148c);
+  color: #e1bee7;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.wrong-display {
+  display: block;
+  color: #bb77ff;
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+.wrong-real {
+  display: block;
+  color: #2ecc71;
+  font-size: 15px;
+  margin-top: 2px;
+}
+
+.wrong-answer {
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.user-ans {
+  color: #e74c3c;
+  font-weight: 600;
+  margin-right: 16px;
+}
+
+.correct-ans {
+  color: #2ecc71;
+  font-weight: 600;
+}
